@@ -1,9 +1,17 @@
 ---
+export const prerender = false;
+
 import Layout from "../../../layouts/Layout.astro";
-import { sectionsList, getImages, getYoutubeLinks } from "../../../data/gallery";
+import { sectionsList, getImagesMerged, getYoutubeLinks } from "../../../data/gallery";
 import { YouTube } from '@astro-community/astro-embed-youtube';
 
-const sections = sectionsList;
+const sections = await Promise.all(
+  sectionsList.map(async (section) => ({
+    section,
+    images: await getImagesMerged(section.id),
+    youtubeLinks: getYoutubeLinks(section.id),
+  })),
+);
 ---
 
 <Layout title="Gallery | 台灣北部之旅" currentPage="gallery">
@@ -11,10 +19,8 @@ const sections = sectionsList;
     <p class="eyebrow">TRAVEL GALLERY</p>
     <h1>Gallery</h1>
 
-    {sections.map((section) => {
-      const images = getImages(section.id);
+    {sections.map(({ section, images, youtubeLinks }) => {
       const previewImages = images.slice(0, 3);
-      const youtubeLinks = getYoutubeLinks(section.id);
       const previewYoutubeLinks = youtubeLinks.slice(0, 3);
       const hasMore = images.length > 3 || youtubeLinks.length > 3;
 

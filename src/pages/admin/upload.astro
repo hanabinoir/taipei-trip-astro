@@ -1,0 +1,24 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import MediaUpload from '../../components/admin/MediaUpload';
+---
+
+<AdminLayout title="Upload gallery images">
+  <main class="admin-shell">
+    <div class="admin-card">
+      <p class="admin-eyebrow">TAIPEI TRIP</p>
+      <h1 class="admin-title">Upload images</h1>
+      <p>Add multiple photos to a gallery section. Files are stored in Vercel Blob.</p>
+
+      <div style="margin-top: 28px">
+        <MediaUpload client:load />
+      </div>
+
+      <div class="admin-actions">
+        <a class="admin-btn admin-btn-secondary" href="/admin">Back to dashboard</a>
+      </div>
+    </div>
+  </main>
+</AdminLayout>

@@ -1,22 +1,19 @@
 ---
+export const prerender = false;
+
 import Layout from "../../layouts/Layout.astro";
-import { sectionsList, imageMap, youtubeMap } from "../../data/gallery";
+import { sectionsList, getImagesMerged, getYoutubeLinks } from "../../data/gallery";
 import { YouTube } from '@astro-community/astro-embed-youtube';
 
-export function getStaticPaths() {
-  return sectionsList.map((section) => ({
-    params: { id: section.id },
-    props: { section }
-  }));
+const sectionId = Astro.params.id;
+const section = sectionsList.find((s) => s.id === sectionId);
+
+if (!section) {
+  return Astro.redirect('/gallery');
 }
 
-interface Props {
-  section: typeof sectionsList[0];
-}
-
-const { section } = Astro.props;
-const images = imageMap[section.id] || [];
-const youtubeLinks = youtubeMap[section.id] || [];
+const images = await getImagesMerged(section.id);
+const youtubeLinks = getYoutubeLinks(section.id);
 ---
 
 <Layout title={`${section.label} | Gallery | 台灣北部之旅`} currentPage="gallery">

@@ -1,0 +1,24 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+const user = Astro.locals.user;
+---
+
+<AdminLayout title="Admin">
+  <main class="admin-shell">
+    <div class="admin-card">
+      <p class="admin-eyebrow">TAIPEI TRIP</p>
+      <h1 class="admin-title">Gallery admin</h1>
+      <p>
+        Signed in as <strong>{user?.email ?? user?.name ?? user?.sub}</strong>
+      </p>
+
+      <div class="admin-actions">
+        <a class="admin-btn admin-btn-primary" href="/admin/upload">Upload images</a>
+        <a class="admin-btn admin-btn-secondary" href="/auth/logout">Sign out</a>
+      </div>
+    </div>
+  </main>
+</AdminLayout>

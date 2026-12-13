@@ -101,6 +101,39 @@ This project supports **multilingual content** with seamless language switching 
 2. Browser localStorage (`trip-language`)
 3. Default language (Traditional Chinese)
 
+## Admin gallery uploads
+
+Protected admin routes use Auth0 Universal Login (email/password via the **Username-Password-Authentication** database connection) and store new images in [Vercel Blob](https://vercel.com/docs/storage/vercel-blob).
+
+### Auth0 application setup
+
+1. Create or use a **Regular Web Application** in your existing Auth0 tenant.
+2. **Allowed Callback URLs:** `http://localhost:4321/auth/callback`, `https://<your-production-domain>/auth/callback` (must match exactly — same host as `AUTH0_BASE_URL`, including `localhost` vs `127.0.0.1`)
+3. **Allowed Logout URLs:** `http://localhost:4321`, `https://<your-production-domain>`
+4. Enable the **Username-Password-Authentication** connection for this application.
+5. Create admin user(s) in the Auth0 Dashboard (User Management).
+
+Optional hardening: assign an `admin` role via Auth0 RBAC and set `AUTH0_ADMIN_ROLE=admin` plus a namespaced roles claim `https://taipei-trip/roles` on the ID token.
+
+### Environment variables
+
+Copy variable names from [`.env.example`](.env.example) into `.env.local` (never commit secrets). Required:
+
+- `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET` (32+ random bytes), `AUTH0_BASE_URL`
+- `BLOB_READ_WRITE_TOKEN` from the Vercel Blob store linked to this project
+
+Set the same values on the Vercel project (`taipei-trip-astro`) for Production and Preview.
+
+### Routes
+
+| Path | Description |
+|------|-------------|
+| `/admin/login` | Sign-in page (redirects to Auth0) |
+| `/admin` | Dashboard |
+| `/admin/upload` | Multi-image upload to a gallery section |
+
+Uploaded images are recorded in Blob at `gallery/manifest.json` and merged with static URLs in [`src/data/gallery.ts`](src/data/gallery.ts) when gallery pages are rendered.
+
 ## 🧞 Commands
 
 All commands are run from the root of the project, from a terminal:

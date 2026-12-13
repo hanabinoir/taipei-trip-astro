@@ -1,0 +1,106 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: #1d3029;
+    background: linear-gradient(165deg, #f4f8f5 0%, #e8f0eb 100%);
+  }
+
+  .admin-shell {
+    width: min(100% - 40px, 720px);
+    margin: 0 auto;
+    padding: 48px 0 64px;
+  }
+
+  .admin-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e3e9e5;
+    box-shadow: 0 8px 24px rgb(34 58 47 / 8%);
+    padding: 32px;
+  }
+
+  .admin-eyebrow {
+    margin: 0 0 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #64736d;
+  }
+
+  .admin-title {
+    margin: 0 0 24px;
+    font-size: 1.75rem;
+    color: #1d3029;
+  }
+
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .admin-btn-primary {
+    background: #315d4a;
+    color: #fff;
+  }
+
+  .admin-btn-primary:hover {
+    background: #264a3b;
+  }
+
+  .admin-btn-secondary {
+    background: #eef3f0;
+    color: #315d4a;
+  }
+
+  .admin-btn-secondary:hover {
+    background: #e3ebe6;
+  }
+
+  .admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .admin-error {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 0.9rem;
+  }
+</style>

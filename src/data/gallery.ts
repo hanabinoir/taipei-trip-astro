@@ -78,8 +78,14 @@ export const youtubeMap: Record<string, string[]> = {
   ]
 };
 
-export function getImages(id: string): (ImageData)[] {
+export function getImages(id: string): ImageData[] {
   return imageMap[id] || [];
+}
+
+export async function getImagesMerged(id: string): Promise<ImageData[]> {
+  const { readGalleryManifest } = await import('../lib/gallery/manifest');
+  const manifest = await readGalleryManifest();
+  return [...(imageMap[id] ?? []), ...(manifest[id] ?? [])];
 }
 
 export function getYoutubeLinks(id: string): string[] {
