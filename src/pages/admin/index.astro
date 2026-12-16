@@ -12,7 +12,7 @@ const user = Astro.locals.user;
       <p class="admin-eyebrow">TAIPEI TRIP</p>
       <h1 class="admin-title">Gallery admin</h1>
       <p>
-        Signed in as <strong>{user?.email ?? user?.name ?? user?.sub}</strong>
+        Signed in as <strong>{user?.email ?? user?.name ?? user?.id}</strong>
       </p>
 
       <div class="admin-actions">

@@ -1,18 +1,24 @@
 import { defineMiddleware } from 'astro:middleware';
-import { getSessionUser, isAdminUser } from './lib/auth/session';
+import {
+  adminDeniedStatus,
+  getSessionUser,
+  isAdminUser,
+} from './lib/auth/session';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
 
   if (
-    /^\/auth\/(login|callback|logout|me)\/?$/.test(pathname) ||
+    /^\/auth\/(login|callback|logout|me|set-password)\/?$/.test(pathname) ||
     /^\/api\/auth\/(login|callback|logout|me)\/?$/.test(pathname)
   ) {
     return next();
   }
 
   const needsAdmin =
-    (pathname.startsWith('/admin') && pathname !== '/admin/login') ||
+    (pathname.startsWith('/admin') &&
+      pathname !== '/admin/login' &&
+      pathname !== '/admin/set-password') ||
     pathname.startsWith('/api/admin');
 
   if (!needsAdmin) {
@@ -23,14 +29,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (!isAdminUser(user)) {
     if (pathname.startsWith('/api/')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
+      const status = adminDeniedStatus(user);
+      const error = status === 403 ? 'Forbidden' : 'Unauthorized';
+      return new Response(JSON.stringify({ error }), {
+        status,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    const returnTo = encodeURIComponent(pathname + context.url.search);
-    return context.redirect(`/admin/login?returnTo=${returnTo}`);
+    const params = new URLSearchParams();
+    if (user) {
+      params.set('error', 'forbidden');
+    } else {
+      params.set('returnTo', pathname + context.url.search);
+    }
+    return context.redirect(`/admin/login?${params.toString()}`);
   }
 
   context.locals.user = user;

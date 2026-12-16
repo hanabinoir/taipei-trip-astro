@@ -5,9 +5,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
 const error = Astro.url.searchParams.get('error');
 const returnTo = Astro.url.searchParams.get('returnTo');
-const loginHref = returnTo
-  ? `/auth/login?returnTo=${encodeURIComponent(returnTo)}`
-  : '/auth/login';
 ---
 
 <AdminLayout title="Admin sign in">
@@ -15,17 +12,66 @@ const loginHref = returnTo
     <div class="admin-card">
       <p class="admin-eyebrow">TAIPEI TRIP</p>
       <h1 class="admin-title">Admin sign in</h1>
-      <p>Use your Auth0 account (email and password) to manage gallery uploads.</p>
+      <p>Use your Supabase account (email and password) to manage gallery uploads.</p>
+
+      {error === 'sign_in_failed' && (
+        <p class="admin-error">Sign-in failed. Check your email and password, then try again.</p>
+      )}
 
       {error === 'callback_failed' && (
         <p class="admin-error">Sign-in failed. Please try again.</p>
       )}
 
-      <div class="admin-actions">
-        <a class="admin-btn admin-btn-primary" href={loginHref}>
-          Continue to sign in
-        </a>
-      </div>
+      {error === 'forbidden' && (
+        <p class="admin-error">
+          This account does not have admin access. Ask an administrator to add the admin role in
+          Supabase (user app_metadata), or sign out and try another account.
+        </p>
+      )}
+
+      {error === 'forbidden' ? (
+        <div class="admin-actions">
+          <a class="admin-btn admin-btn-primary" href="/auth/logout">Sign out</a>
+        </div>
+      ) : (
+        <form class="admin-login-form" method="post" action="/auth/login">
+          {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
+          <label class="admin-field">
+            <span>Email</span>
+            <input type="email" name="email" autocomplete="username" required />
+          </label>
+          <label class="admin-field">
+            <span>Password</span>
+            <input type="password" name="password" autocomplete="current-password" required />
+          </label>
+          <div class="admin-actions">
+            <button class="admin-btn admin-btn-primary" type="submit">Sign in</button>
+          </div>
+        </form>
+      )}
     </div>
   </main>
 </AdminLayout>
+
+<style>
+  .admin-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+  }
+
+  .admin-field input {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+</style>

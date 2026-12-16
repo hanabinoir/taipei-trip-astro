@@ -1,17 +1,16 @@
 import type { APIRoute } from 'astro';
-import { authStoreOptions } from '../../lib/auth/astro-cookies';
-import {
-  getAuth0Client,
-  resolveAuth0Origin,
-} from '../../lib/auth/auth0-client';
+import { createClient } from '../../lib/supabase';
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ cookies, request, redirect }) => {
-  const auth0 = getAuth0Client();
-  const storeOptions = authStoreOptions(cookies, request);
-  const returnTo = `${resolveAuth0Origin(request)}/admin/login`;
+function redirectWithHeaders(headers: Headers, location: string): Response {
+  headers.set('Location', location);
+  return new Response(null, { status: 302, headers });
+}
 
-  const logoutUrl = await auth0.logout({ returnTo }, storeOptions);
-  return redirect(logoutUrl.href);
+export const GET: APIRoute = async ({ cookies, request }) => {
+  const headers = new Headers();
+  const supabase = createClient({ request, cookies, responseHeaders: headers });
+  await supabase.auth.signOut();
+  return redirectWithHeaders(headers, '/admin/login');
 };

@@ -103,32 +103,55 @@ This project supports **multilingual content** with seamless language switching 
 
 ## Admin gallery uploads
 
-Protected admin routes use Auth0 Universal Login (email/password via the **Username-Password-Authentication** database connection) and store new images in [Vercel Blob](https://vercel.com/docs/storage/vercel-blob).
+Protected admin routes use [Supabase Auth](https://supabase.com/docs/guides/auth) (email/password, SSR cookie sessions) and store new images in [Vercel Blob](https://vercel.com/docs/storage/vercel-blob).
 
-### Auth0 application setup
+### Supabase project setup
 
-1. Create or use a **Regular Web Application** in your existing Auth0 tenant.
-2. **Allowed Callback URLs:** `http://localhost:4321/auth/callback`, `https://<your-production-domain>/auth/callback` (must match exactly — same host as `AUTH0_BASE_URL`, including `localhost` vs `127.0.0.1`)
-3. **Allowed Logout URLs:** `http://localhost:4321`, `https://<your-production-domain>`
-4. Enable the **Username-Password-Authentication** connection for this application.
-5. Create admin user(s) in the Auth0 Dashboard (User Management).
+1. In the [Supabase Dashboard](https://supabase.com/dashboard), open your project → **Project Settings → API** and copy the **Project URL** and **publishable** key.
+2. **Authentication → URL configuration:** set **Site URL** to your production origin; add **Redirect URLs** `http://localhost:4321/auth/callback` and `https://<your-production-domain>/auth/callback` (for invite / email-confirm links).
+3. **Authentication → Providers → Email:** keep email/password enabled; disable **public sign-ups** for invite-only admins (recommended).
+4. **Authentication → Email Templates → Invite user:** point the link at this app’s server callback (not the default `{{ .ConfirmationURL }}` alone, which redirects to the site homepage with tokens in the URL fragment):
 
-Optional hardening: assign an `admin` role via Auth0 RBAC and set `AUTH0_ADMIN_ROLE=admin` plus a namespaced roles claim `https://taipei-trip/roles` on the ID token.
+   ```html
+   <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite">Accept invitation</a></p>
+   ```
+
+5. **Authentication → Users:** invite each admin by email. Set **app_metadata** on that user **before they accept** when possible, e.g. `{ "roles": ["admin"] }` (must match `SUPABASE_ADMIN_ROLE`). Authorization must use **app_metadata**, not `user_metadata` ([docs](https://supabase.com/docs/guides/auth/managing-user-data)). Re-send the invite after changing the email template or metadata—old emails keep the previous link.
+
+### Inviting a new admin (checklist)
+
+1. Set **Site URL** and **Redirect URLs** (see step 2 above). For local dev, Site URL is `http://localhost:4321`, not port 3000.
+2. Invite the email in **Authentication → Users**.
+3. Add `app_metadata.roles: ["admin"]` on that user.
+4. User opens the invite link → `/auth/callback` → **Set password** (`/admin/set-password`) → gallery admin (`/admin`).
+5. Later sign-ins use `/admin/login` with email and password.
+
+If someone accepted an invite without the admin role, add `app_metadata` in the Dashboard, then use **Send password recovery** or send a new invite.
+
+Only users whose `app_metadata.roles` includes the value of `SUPABASE_ADMIN_ROLE` can access `/admin`, upload images, or call `/api/admin/*`. There is no in-app user management UI.
 
 ### Environment variables
 
 Copy variable names from [`.env.example`](.env.example) into `.env.local` (never commit secrets). Required:
 
-- `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET` (32+ random bytes), `AUTH0_BASE_URL`
+- `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable/anon key from Supabase API settings)
+- `SUPABASE_ADMIN_ROLE` — role name required for admin access (e.g. `admin`)
 - `BLOB_READ_WRITE_TOKEN` from the Vercel Blob store linked to this project
 
 Set the same values on the Vercel project (`taipei-trip-astro`) for Production and Preview.
+
+After changing `.env` or `.env.local`, restart the dev server (`astro dev stop` then `astro dev --background`). Astro does not reload new environment variables in a running dev process; without `SUPABASE_ADMIN_ROLE`, every signed-in user is treated as non-admin (`forbidden`).
 
 ### Routes
 
 | Path | Description |
 |------|-------------|
-| `/admin/login` | Sign-in page (redirects to Auth0) |
+| `/admin/login` | Sign-in page (email/password form) |
+| `/auth/login` | POST handler for sign-in |
+| `/auth/callback` | Email confirmation / OTP callback (invite uses `type=invite`) |
+| `/auth/set-password` | POST handler after invite to save password |
+| `/admin/set-password` | Choose password after accepting an invite |
+| `/auth/logout` | Sign out |
 | `/admin` | Dashboard |
 | `/admin/upload` | Multi-image upload to a gallery section |
 
