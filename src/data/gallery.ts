@@ -1,3 +1,5 @@
+import type { MediaImage } from '../lib/media/types';
+
 export const sectionsList = [
   { id: "foods", label: "飲食", subtitle: "牛肉麺、牡蠣麺（蚵仔麵線）、大腸麺（大腸麵線）" },
   { id: "religious-procession", label: "宗教行列・心霊スポット", subtitle: "宗教行列や心霊スポットに関する写真" },
@@ -8,10 +10,7 @@ export const sectionsList = [
   { id: "lim-house", label: "林本源園邸", subtitle: "新北市板橋区府中駅附近にある、板橋林家（林本源）によって建てられた庭園や邸宅" },
 ];
 
-export interface ImageData {
-  url: string;
-  caption?: string;
-}
+export type ImageData = MediaImage;
 
 export const imageMap: Record<string, (ImageData)[]> = {
   foods: [
@@ -78,8 +77,13 @@ export const youtubeMap: Record<string, string[]> = {
   ]
 };
 
-export function getImages(id: string): (ImageData)[] {
+export function getImages(id: string): ImageData[] {
   return imageMap[id] || [];
+}
+
+export async function getImagesMerged(id: string): Promise<ImageData[]> {
+  const { getGalleryImagesMerged } = await import('../lib/media/adminImages');
+  return getGalleryImagesMerged(id);
 }
 
 export function getYoutubeLinks(id: string): string[] {

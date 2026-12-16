@@ -1,0 +1,286 @@
+---
+import AuthHashHandler from '../components/AuthHashHandler.astro';
+import AdminSidebar, { type AdminNavItem } from '../components/admin/AdminSidebar.astro';
+
+interface Props {
+  title: string;
+  showShell?: boolean;
+}
+
+const { title, showShell = true } = Astro.props;
+
+function resolveActiveNav(pathname: string): AdminNavItem {
+  if (pathname.startsWith('/admin/spots')) return 'spots';
+  if (pathname.startsWith('/admin/gallery')) return 'gallery';
+  return 'overview';
+}
+
+const activeNav = resolveActiveNav(Astro.url.pathname);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+  </head>
+  <body>
+    {
+      showShell ? (
+        <div class="admin-app">
+          <AdminSidebar active={activeNav} />
+          <div class="admin-main">
+            <slot />
+          </div>
+        </div>
+      ) : (
+        <slot />
+      )
+    }
+    <AuthHashHandler />
+  </body>
+</html>
+
+<style is:global>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: #1d3029;
+    background: linear-gradient(165deg, #f4f8f5 0%, #e8f0eb 100%);
+  }
+
+  .admin-app {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    min-height: 100vh;
+  }
+
+  .admin-sidebar {
+    flex-shrink: 0;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 20px;
+    background: #fff;
+    border-right: 1px solid #e3e9e5;
+    box-sizing: border-box;
+  }
+
+  .admin-sidebar-brand {
+    margin-bottom: 28px;
+  }
+
+  .admin-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .admin-nav-link {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #315d4a;
+    text-decoration: none;
+    transition: background 150ms ease;
+  }
+
+  .admin-nav-link:hover {
+    background: #eef3f0;
+  }
+
+  .admin-nav-link-active {
+    background: #e8f0eb;
+    color: #1d3029;
+  }
+
+  .admin-sidebar-footer {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  .admin-nav-signout {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64736d;
+    text-decoration: none;
+    border: 1px solid #e3e9e5;
+    text-align: center;
+    background: #fafcfb;
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .admin-nav-signout:hover {
+    background: #eef3f0;
+    color: #315d4a;
+  }
+
+  .admin-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .admin-main .admin-shell {
+    margin: 0 auto;
+    padding: 32px 24px 48px;
+  }
+
+  @media (max-width: 768px) {
+    .admin-app {
+      flex-direction: column;
+    }
+
+    .admin-sidebar {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid #e3e9e5;
+      padding: 20px 16px;
+    }
+
+    .admin-sidebar-footer {
+      margin-top: 16px;
+    }
+
+    .admin-nav-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  }
+
+  .admin-shell {
+    width: min(100% - 40px, 720px);
+    margin: 0 auto;
+    padding: 48px 0 64px;
+  }
+
+  .admin-shell-wide {
+    width: min(100%, 960px);
+    max-width: 960px;
+  }
+
+  .admin-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e3e9e5;
+    box-shadow: 0 8px 24px rgb(34 58 47 / 8%);
+    padding: 32px;
+  }
+
+  .admin-eyebrow {
+    margin: 0 0 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #64736d;
+  }
+
+  .admin-title {
+    margin: 0 0 24px;
+    font-size: 1.75rem;
+    color: #1d3029;
+  }
+
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .admin-btn-primary {
+    background: #315d4a;
+    color: #fff;
+  }
+
+  .admin-btn-primary:hover {
+    background: #264a3b;
+  }
+
+  .admin-btn-secondary {
+    background: #eef3f0;
+    color: #315d4a;
+  }
+
+  .admin-btn-secondary:hover {
+    background: #e3ebe6;
+  }
+
+  .admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .admin-error {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 0.9rem;
+  }
+
+  .admin-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .admin-summary-card {
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e3e9e5;
+    background: #fafcfb;
+  }
+
+  .admin-summary-card h2 {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #315d4a;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .admin-summary-stat {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1d3029;
+    line-height: 1.2;
+  }
+
+  .admin-summary-label {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: #64736d;
+  }
+
+  .admin-summary-note {
+    margin: 24px 0 0;
+    font-size: 0.85rem;
+    color: #94a39d;
+  }
+</style>

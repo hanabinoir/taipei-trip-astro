@@ -1,0 +1,37 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAdminOverviewStats } from '../../lib/admin/overviewStats';
+
+const user = Astro.locals.user;
+const stats = await getAdminOverviewStats();
+---
+
+<AdminLayout title="Admin — Overview">
+  <main class="admin-shell">
+    <div class="admin-card">
+      <p class="admin-eyebrow">OVERVIEW</p>
+      <h1 class="admin-title">Summary</h1>
+      <p>
+        Signed in as <strong>{user?.email ?? user?.name ?? user?.id}</strong>
+      </p>
+      <p>Brief snapshot of gallery and spot media in this site.</p>
+
+      <div class="admin-summary-grid">
+        <div class="admin-summary-card">
+          <h2>Gallery</h2>
+          <p class="admin-summary-stat">{stats.galleryPhotoCount}</p>
+          <p class="admin-summary-label">{stats.gallerySectionCount} sections</p>
+        </div>
+        <div class="admin-summary-card">
+          <h2>Spots</h2>
+          <p class="admin-summary-stat">{stats.spotPhotoCount}</p>
+          <p class="admin-summary-label">{stats.spotCount} spots</p>
+        </div>
+      </div>
+
+      <p class="admin-summary-note">Detailed overview layout coming later.</p>
+    </div>
+  </main>
+</AdminLayout>

@@ -1,4 +1,5 @@
 ---
+import AuthHashHandler from '../components/AuthHashHandler.astro';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 
 interface Props {
@@ -48,6 +49,7 @@ const toLocalizedHref = (href: string) => {
       </div>
     </header>
     <slot />
+    <AuthHashHandler />
   </body>
 
   <script is:inline>
