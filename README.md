@@ -152,7 +152,9 @@ After changing `.env` or `.env.local`, restart the dev server (`astro dev stop` 
 | `/auth/set-password` | POST handler after invite to save password |
 | `/admin/set-password` | Choose password after accepting an invite |
 | `/auth/logout` | Sign out |
-| `/admin` | Dashboard (links to Gallery and Spots) |
+| `/admin` | Overview (brief media summary) |
+
+Authenticated admin pages (except login and set-password) use a sidebar: **Overview**, **Spots**, **Gallery**, and **Sign out** at the bottom.
 | `/admin/gallery` | List gallery sections and photo counts |
 | `/admin/gallery/[sectionId]` | Edit photos for one gallery section |
 | `/admin/spots` | List travel spots (by city) and photo counts |
@@ -165,6 +167,8 @@ After changing `.env` or `.env.local`, restart the dev server (`astro dev stop` 
 - **Spots:** `spots/manifest.json` in Vercel Blob. Same rule: first save for a spot replaces [`src/data/spots/base.json`](src/data/spots/base.json) photos for that slug. Public spot UI is unchanged; merged URLs are passed into the map at render time.
 
 New image files upload to Blob under `gallery/{sectionId}/…` or `spots/{slug}/…`. Admins can set an optional caption and filename label per image; spot captions are stored but not shown on public spot pages.
+
+**Migrate external gallery URLs:** On `/admin/gallery/[sectionId]`, if any photo still points outside Vercel Blob (e.g. imgbb URLs from `gallery.ts`), use **Migrate external URLs to Blob** in the edit panel. That admin-only action downloads each image server-side and re-uploads it to Blob, then updates `gallery/manifest.json` (captions preserved). `POST /api/admin/gallery/{sectionId}/migrate` runs the same logic.
 
 ## 🧞 Commands
 

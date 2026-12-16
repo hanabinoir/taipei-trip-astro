@@ -1,0 +1,41 @@
+---
+export type AdminNavItem = 'overview' | 'spots' | 'gallery';
+
+interface Props {
+  active: AdminNavItem;
+}
+
+const { active } = Astro.props;
+
+const items: { id: AdminNavItem; label: string; href: string }[] = [
+  { id: 'overview', label: 'Overview', href: '/admin' },
+  { id: 'spots', label: 'Spots', href: '/admin/spots' },
+  { id: 'gallery', label: 'Gallery', href: '/admin/gallery' },
+];
+---
+
+<aside class="admin-sidebar" aria-label="Admin navigation">
+  <p class="admin-eyebrow admin-sidebar-brand">TAIPEI TRIP</p>
+
+  <nav class="admin-nav">
+    <ul class="admin-nav-list">
+      {
+        items.map((item) => (
+          <li>
+            <a
+              class:list={['admin-nav-link', { 'admin-nav-link-active': active === item.id }]}
+              href={item.href}
+              aria-current={active === item.id ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <footer class="admin-sidebar-footer">
+    <a class="admin-nav-signout" href="/auth/logout">Sign out</a>
+  </footer>
+</aside>
