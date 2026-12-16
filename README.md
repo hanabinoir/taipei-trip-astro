@@ -136,7 +136,7 @@ Only users whose `app_metadata.roles` includes the value of `SUPABASE_ADMIN_ROLE
 
 Copy variable names from [`.env.example`](.env.example) into `.env.local` (never commit secrets). Required:
 
-- `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable/anon key from Supabase API settings)
+- `PUBLIC_SUPABASE_URL`, `SUPABASE_KEY` (publishable/anon key from Supabase API settings)
 - `SUPABASE_ADMIN_ROLE` — role name required for admin access (e.g. `admin`)
 - `BLOB_READ_WRITE_TOKEN` from the Vercel Blob store linked to this project
 

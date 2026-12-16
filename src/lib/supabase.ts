@@ -11,15 +11,15 @@ function getSupabaseUrl(): string {
 function getSupabasePublishableKey(): string {
   const candidates = import.meta.env.SSR
     ? [
-        import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+        import.meta.env.SUPABASE_KEY,
         import.meta.env.PUBLIC_SUPABASE_KEY,
         import.meta.env.SUPABASE_KEY,
-        process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+        process.env.SUPABASE_KEY,
         process.env.PUBLIC_SUPABASE_KEY,
         process.env.SUPABASE_KEY,
       ]
     : [
-        import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+        import.meta.env.SUPABASE_KEY,
         import.meta.env.PUBLIC_SUPABASE_KEY,
         import.meta.env.SUPABASE_KEY,
       ];
@@ -45,7 +45,7 @@ export function createClient({
 
   if (!supabaseUrl || !supabasePublishableKey) {
     throw new Error(
-      'PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY must be set',
+      'PUBLIC_SUPABASE_URL and SUPABASE_KEY must be set',
     );
   }
 

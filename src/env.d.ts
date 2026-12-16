@@ -16,8 +16,8 @@ declare namespace App {
 
 interface ImportMetaEnv {
   readonly PUBLIC_SUPABASE_URL: string;
-  readonly PUBLIC_SUPABASE_PUBLISHABLE_KEY: string;
-  /** @deprecated Use PUBLIC_SUPABASE_PUBLISHABLE_KEY */
+  readonly SUPABASE_KEY: string;
+  /** @deprecated Use SUPABASE_KEY */
   readonly PUBLIC_SUPABASE_KEY?: string;
   readonly SUPABASE_ADMIN_ROLE: string;
   readonly SITE_URL?: string;
