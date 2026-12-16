@@ -3,39 +3,323 @@ export const prerender = false;
 
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import MediaEditor from '../../../components/admin/MediaEditor';
-import { spots } from '../../../data/spots';
+import AdminSpotsPage from '../../../components/admin/AdminSpotsPage.astro';
+import { cities, spots, type CityKey } from '../../../data/spots';
+import { getSpotPhotosMerged } from '../../../lib/media/adminImages';
+import { isBlobHostedUrl } from '../../../lib/media/migrateExternalImages';
 
-const { slug } = Astro.params;
-const spot = spots.find((s) => s.slug === slug);
+const { slug = '' } = Astro.params;
+const orderedCityKeys: CityKey[] = ['taipei', 'newtaipei', 'taoyuan', 'keelung'];
+const isCity = (orderedCityKeys as string[]).includes(slug);
 
-if (!spot) {
+const selectedCity = isCity ? (slug as CityKey) : undefined;
+const spot = !isCity ? spots.find((s) => s.slug === slug) : undefined;
+
+if (!isCity && !spot) {
   return Astro.redirect('/admin/spots');
 }
+
+const images = spot ? await getSpotPhotosMerged(spot.slug) : [];
+const hasExternalImages = spot ? images.some((img) => !isBlobHostedUrl(img.url)) : false;
 ---
 
-<AdminLayout title={`Admin — ${spot.nameTw}`}>
-  <main class="admin-shell admin-shell-wide">
-    <div class="admin-card">
-      <p class="admin-eyebrow">SPOTS</p>
-      <h1 class="admin-title">{spot.nameTw}</h1>
-      <p class="admin-spot-slug">{spot.slug}</p>
+{
+  isCity && selectedCity ? (
+    <AdminLayout title={`Admin — Spots — ${cities[selectedCity].name}`}>
+      <AdminSpotsPage selectedCity={selectedCity} />
+    </AdminLayout>
+  ) : spot ? (
+    <AdminLayout title={`Admin — ${spot.nameTw}`}>
+      <main class="admin-shell detail-page">
+        <div class="detail-header">
+          <a href={`/admin/spots/${spot.city}`} class="back-link">
+            ← Back to {cities[spot.city].name}
+          </a>
+          <h1>{spot.nameTw}</h1>
+          <p class="spot-slug">{spot.slug}</p>
+          {images.length > 0 && <p class="image-count">{images.length} photos</p>}
+        </div>
 
-      <div style="margin-top: 28px">
-        <MediaEditor client:load kind="spot" id={spot.slug} />
-      </div>
+        {images.length === 0 && (
+          <div class="empty-gallery">
+            <p>No photos available yet</p>
+            <a href={`/admin/spots/${spot.city}`} class="back-btn">
+              Back to {cities[spot.city].name}
+            </a>
+          </div>
+        )}
 
-      <div class="admin-actions">
-        <a class="admin-btn admin-btn-secondary" href="/admin/spots">Back to spots list</a>
-      </div>
-    </div>
-  </main>
-</AdminLayout>
+        {images.length > 0 && (
+          <div class="full-gallery-grid">
+            {images.map((image) => (
+              <figure class="gallery-item">
+                <img
+                  src={image.url}
+                  alt={`${spot.nameTw} - ${image.url}`}
+                  loading="lazy"
+                />
+                {image.caption && (
+                  <figcaption class="gallery-caption">{image.caption}</figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        )}
+
+        <div class="edit-panel">
+          <div class="edit-panel-header">
+            <h2 class="edit-panel-title">Edit photos</h2>
+            {
+              hasExternalImages && (
+                <button type="button" class="admin-btn admin-btn-secondary" id="migrate-blob-btn">
+                  Migrate external URLs to Blob
+                </button>
+              )
+            }
+          </div>
+          <p id="migrate-blob-status" class="migrate-blob-status" hidden />
+          <MediaEditor client:load kind="spot" id={spot.slug} />
+        </div>
+      </main>
+    </AdminLayout>
+  ) : null
+}
+
+{
+  spot && hasExternalImages && (
+    <script define:vars={{ spotSlug: spot.slug }}>
+      const btn = document.getElementById('migrate-blob-btn');
+      const status = document.getElementById('migrate-blob-status');
+      if (btn && status) {
+        btn.addEventListener('click', async () => {
+          if (
+            !confirm(
+              'Download each external image and store it in Vercel Blob? Existing Blob URLs are left unchanged.',
+            )
+          ) {
+            return;
+          }
+          btn.disabled = true;
+          status.hidden = false;
+          status.textContent = 'Migrating…';
+          status.className = 'migrate-blob-status';
+          try {
+            const res = await fetch(`/api/admin/spots/${spotSlug}/migrate`, {
+              method: 'POST',
+              credentials: 'same-origin',
+            });
+            const data = await res.json();
+            if (!res.ok && res.status !== 207) {
+              status.textContent = data.error ?? 'Migration failed';
+              status.className = 'migrate-blob-status migrate-blob-status-error';
+              btn.disabled = false;
+              return;
+            }
+            const errNote =
+              data.errors?.length > 0 ? ` ${data.errors.length} failed.` : '';
+            status.textContent = `Migrated ${data.migrated}, skipped ${data.skipped} (already on Blob).${errNote} Reloading…`;
+            status.className = 'migrate-blob-status migrate-blob-status-success';
+            window.setTimeout(() => window.location.reload(), 1200);
+          } catch {
+            status.textContent = 'Migration failed';
+            status.className = 'migrate-blob-status migrate-blob-status-error';
+            btn.disabled = false;
+          }
+        });
+      }
+    </script>
+  )
+}
 
 <style>
-  .admin-spot-slug {
-    margin: -12px 0 0;
+  .detail-page {
+    width: min(100% - 40px, 1200px);
+    margin: 0 auto;
+    padding: 32px 0 48px;
+  }
+
+  .detail-header {
+    margin-bottom: 40px;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 16px;
+    color: #315d4a;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 200ms ease;
+  }
+
+  .back-link:hover {
+    color: #1d3029;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    color: #1d3029;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+  }
+
+  .spot-slug {
+    margin: 0 0 8px;
+    color: #64736d;
+    font-size: 0.9rem;
+    font-family: ui-monospace, monospace;
+  }
+
+  .image-count {
+    margin: 0;
+    color: #69766f;
+    font-size: 1rem;
+  }
+
+  .full-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .gallery-item {
+    margin: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 8px rgb(34 58 47 / 8%);
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .gallery-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgb(34 58 47 / 12%);
+  }
+
+  .gallery-item img {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  .gallery-caption {
+    padding: 12px;
+    background: #f5f7f6;
+    font-size: 0.85rem;
+    color: #315d4a;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .empty-gallery {
+    text-align: center;
+    padding: 60px 40px;
+    margin-bottom: 40px;
+  }
+
+  .empty-gallery p {
+    color: #69766f;
+    font-size: 1.1rem;
+    margin-bottom: 24px;
+  }
+
+  .back-btn {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 999px;
+    background: #315d4a;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 200ms ease,
+      transform 160ms ease;
+  }
+
+  .back-btn:hover {
+    background: #1d3029;
+    transform: translateY(-2px);
+  }
+
+  .edit-panel {
+    margin-top: 48px;
+    padding: 28px;
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e3e9e5;
+    box-shadow: 0 8px 24px rgb(34 58 47 / 8%);
+  }
+
+  .edit-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .edit-panel-title {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #1d3029;
+  }
+
+  .migrate-blob-status {
+    margin: 0 0 16px;
     font-size: 0.9rem;
     color: #64736d;
-    font-family: ui-monospace, monospace;
+  }
+
+  .migrate-blob-status-success {
+    color: #166534;
+    font-weight: 600;
+  }
+
+  .migrate-blob-status-error {
+    color: #991b1b;
+    font-weight: 600;
+  }
+
+  @media (max-width: 720px) {
+    .detail-page {
+      width: min(100% - 28px, 560px);
+      padding-top: 24px;
+    }
+
+    .detail-header {
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    .full-gallery-grid {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .gallery-item img {
+      height: 200px;
+    }
+
+    .empty-gallery {
+      padding: 40px 20px;
+    }
+
+    .back-btn {
+      padding: 10px 24px;
+      font-size: 0.9rem;
+    }
+
+    .edit-panel {
+      margin-top: 32px;
+      padding: 20px;
+    }
   }
 </style>

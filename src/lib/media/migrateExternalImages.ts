@@ -2,8 +2,9 @@ import { put } from '@vercel/blob';
 import type { MediaImage } from './types';
 import { displayNameFromUrl, withDisplayNames } from './displayName';
 import { ALLOWED_IMAGE_TYPES, MAX_FILE_BYTES, safeFileName } from './upload';
-import { getGalleryImagesForAdmin } from './adminImages';
+import { getGalleryImagesForAdmin, getSpotImagesForAdmin } from './adminImages';
 import { writeGallerySection } from '../gallery/manifest';
+import { writeSpotsSection } from '../spots/manifest';
 
 export type MigrateResult = {
   images: MediaImage[];
@@ -126,5 +127,12 @@ export async function migrateGallerySectionExternalImages(sectionId: string): Pr
   const images = await getGalleryImagesForAdmin(sectionId);
   const result = await migrateExternalImagesToBlob(images, `gallery/${sectionId}`);
   await writeGallerySection(sectionId, result.images);
+  return result;
+}
+
+export async function migrateSpotExternalImages(slug: string): Promise<MigrateResult> {
+  const images = await getSpotImagesForAdmin(slug);
+  const result = await migrateExternalImagesToBlob(images, `spots/${slug}`);
+  await writeSpotsSection(slug, result.images);
   return result;
 }

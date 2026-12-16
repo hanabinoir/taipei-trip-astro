@@ -1,0 +1,309 @@
+---
+import { cities, spots, type CityKey } from '../../data/spots';
+import { getSpotPhotosMerged } from '../../lib/media/adminImages';
+
+interface Props {
+  selectedCity?: CityKey;
+}
+
+const { selectedCity = 'taipei' } = Astro.props;
+const orderedCityKeys: CityKey[] = ['taipei', 'newtaipei', 'taoyuan', 'keelung'];
+const visibleSpots = spots.filter((spot) => spot.city === selectedCity);
+
+const spotsWithPhotos = await Promise.all(
+  visibleSpots.map(async (spot) => ({
+    spot,
+    photos: await getSpotPhotosMerged(spot.slug),
+  })),
+);
+---
+
+<main class="admin-shell gallery-page">
+  <p class="eyebrow">TRAVEL SPOTS</p>
+  <h1>Travel spots</h1>
+  <p class="intro">
+    Manage spot photos for {cities[selectedCity].name}. Use the edit control on each spot to add,
+    remove, or reorder images.
+  </p>
+
+  <nav class="city-tabs" aria-label="Filter spots by city">
+    {
+      orderedCityKeys.map((key) => (
+        <a
+          class:list={['city-tab', { active: selectedCity === key }]}
+          href={`/admin/spots/${key}`}
+          aria-current={selectedCity === key ? 'page' : undefined}
+          style={`--city-color: ${cities[key].color}`}
+        >
+          <span class="city-dot" aria-hidden="true" />
+          {cities[key].name}
+        </a>
+      ))
+    }
+  </nav>
+
+  {
+    spotsWithPhotos.map(({ spot, photos }) => {
+      const previewPhotos = photos.slice(0, 3);
+
+      return (
+        <section class="gallery-section" id={spot.slug}>
+          <div class="section-header">
+            <div class="section-title">
+              <h2>{spot.nameTw}</h2>
+              <p class="section-subtitle spot-slug">{spot.slug}</p>
+            </div>
+
+            <a
+              href={`/admin/spots/${spot.slug}`}
+              class="edit-link"
+              aria-label={`Edit ${spot.nameTw}`}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                <path d="m15 5 4 4" />
+              </svg>
+            </a>
+          </div>
+
+          {photos.length === 0 && <p class="empty-section">No photos available yet</p>}
+
+          {photos.length > 0 && (
+            <div class="gallery-grid">
+              {previewPhotos.map((image) => (
+                <figure class="gallery-item">
+                  <img
+                    src={image.url}
+                    alt={`${spot.nameTw} - ${image.url}`}
+                    loading="lazy"
+                  />
+                </figure>
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    })
+  }
+</main>
+
+<style>
+  .gallery-page {
+    width: min(100% - 40px, 1080px);
+    margin: 0 auto;
+    padding: 32px 0 48px;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    color: #64736d;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    color: #1d3029;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+  }
+
+  .intro {
+    margin: 0 0 24px;
+    color: #4d5c55;
+    font-size: 0.95rem;
+    max-width: 52ch;
+  }
+
+  .city-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 32px;
+  }
+
+  .city-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border: 1px solid #e1e7e2;
+    border-radius: 999px;
+    color: #53625a;
+    font-size: 0.88rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .city-tab:hover {
+    border-color: var(--city-color, #315d4a);
+    color: #1d3029;
+  }
+
+  .city-tab.active {
+    border-color: var(--city-color, #315d4a);
+    background: var(--city-color, #315d4a);
+    color: #fff;
+  }
+
+  .city-tab:focus-visible {
+    outline: 3px solid #7da78e;
+    outline-offset: 3px;
+  }
+
+  .city-dot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+    background: var(--city-color, #315d4a);
+  }
+
+  .city-tab.active .city-dot {
+    background: #fff;
+  }
+
+  .gallery-section {
+    margin-bottom: 56px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .gallery-section h2 {
+    margin: 0;
+    color: #1d3029;
+    font-size: 1.4rem;
+  }
+
+  .section-subtitle {
+    margin: 4px 0 0;
+    color: #64736d;
+    font-size: 0.9rem;
+  }
+
+  .spot-slug {
+    font-family: ui-monospace, monospace;
+    font-size: 0.85rem;
+  }
+
+  .edit-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    color: #315d4a;
+    background: #eef3f0;
+    text-decoration: none;
+    transition:
+      background 150ms ease,
+      color 150ms ease,
+      transform 160ms ease;
+  }
+
+  .edit-link:hover {
+    background: #e3ebe6;
+    color: #1d3029;
+    transform: translateY(-1px);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .gallery-item {
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 12px rgb(34 58 47 / 8%);
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .gallery-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgb(34 58 47 / 12%);
+  }
+
+  .gallery-item img {
+    display: block;
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+  }
+
+  .empty-section {
+    padding: 40px 20px;
+    text-align: center;
+    color: #69766f;
+    background: #fafbf9;
+    border-radius: 12px;
+    border: 1px solid #e3e9e5;
+  }
+
+  @media (max-width: 720px) {
+    .gallery-page {
+      width: min(100% - 28px, 560px);
+      padding-top: 24px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    .intro {
+      margin-bottom: 20px;
+    }
+
+    .city-tabs {
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .section-header h2 {
+      font-size: 1.2rem;
+    }
+
+    .gallery-grid {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .gallery-item img {
+      height: 180px;
+    }
+  }
+</style>

@@ -4,7 +4,7 @@ import type { MediaImage } from './types';
 export function normalizeDisplayName(raw: string): string {
   let name = raw.trim();
   if (!name) return '';
-  name = name.replace(/^\d+-/, '');
+  name = name.replace(/^\d{10,}-/, '');
   const lastDot = name.lastIndexOf('.');
   if (lastDot > 0) {
     name = name.slice(0, lastDot);
