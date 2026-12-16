@@ -110,11 +110,13 @@ Protected admin routes use [Supabase Auth](https://supabase.com/docs/guides/auth
 1. In the [Supabase Dashboard](https://supabase.com/dashboard), open your project → **Project Settings → API** and copy the **Project URL** and **publishable** key.
 2. **Authentication → URL configuration:** set **Site URL** to your production origin; add **Redirect URLs** `http://localhost:4321/auth/callback` and `https://<your-production-domain>/auth/callback` (for invite / email-confirm links).
 3. **Authentication → Providers → Email:** keep email/password enabled; disable **public sign-ups** for invite-only admins (recommended).
-4. **Authentication → Email Templates → Invite user:** point the link at this app’s server callback (not the default `{{ .ConfirmationURL }}` alone, which redirects to the site homepage with tokens in the URL fragment):
+4. **Authentication → Email Templates → Invite user:** use a direct app callback link (recommended). The default `{{ .ConfirmationURL }}` hits `supabase.co/auth/v1/verify` and then `redirect_to` your **Site URL** with tokens only in the browser—easy to misconfigure. Prefer:
 
    ```html
    <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite">Accept invitation</a></p>
    ```
+
+   Keep **Site URL** as the site origin only (e.g. `http://localhost:4321`), not `/auth/callback`. If you keep `{{ .ConfirmationURL }}`, add `http://localhost:4321/auth/callback` to **Redirect URLs** so verify can send users there; the app still forwards hash/`?code=` logins on `/auth/callback`.
 
 5. **Authentication → Users:** invite each admin by email. Set **app_metadata** on that user **before they accept** when possible, e.g. `{ "roles": ["admin"] }` (must match `SUPABASE_ADMIN_ROLE`). Authorization must use **app_metadata**, not `user_metadata` ([docs](https://supabase.com/docs/guides/auth/managing-user-data)). Re-send the invite after changing the email template or metadata—old emails keep the previous link.
 

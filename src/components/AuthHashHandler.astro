@@ -1,0 +1,15 @@
+---
+/** Homepage / other routes: Supabase verify may redirect to Site URL with #access_token or ?code= */
+---
+<script>
+  const { hash, search } = window.location;
+  if (hash.includes('access_token') || new URLSearchParams(search).has('code')) {
+    const path = window.location.pathname;
+    if (path !== '/auth/callback') {
+      const next = new URL('/auth/callback', window.location.origin);
+      next.hash = hash;
+      next.search = search;
+      window.location.replace(next.href);
+    }
+  }
+</script>

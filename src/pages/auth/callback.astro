@@ -1,0 +1,61 @@
+---
+export const prerender = false;
+
+import type { EmailOtpType } from '@supabase/supabase-js';
+import { isAdminUser } from '../../lib/auth/session';
+import { createClient } from '../../lib/supabase';
+
+const tokenHash = Astro.url.searchParams.get('token_hash');
+const type = Astro.url.searchParams.get('type') as EmailOtpType | null;
+
+if (tokenHash && type) {
+  const supabase = createClient({
+    request: Astro.request,
+    cookies: Astro.cookies,
+    responseHeaders: Astro.response.headers,
+  });
+
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+  if (error) {
+    return Astro.redirect('/admin/login?error=callback_failed');
+  }
+
+  if (type === 'invite' || type === 'recovery') {
+    return Astro.redirect('/admin/set-password');
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const sessionUser = user
+    ? {
+        id: user.id,
+        email: user.email,
+        app_metadata: user.app_metadata,
+      }
+    : undefined;
+
+  if (!isAdminUser(sessionUser)) {
+    await supabase.auth.signOut();
+    return Astro.redirect('/admin/login?error=forbidden');
+  }
+
+  return Astro.redirect('/admin');
+}
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Signing in…</title>
+  </head>
+  <body>
+    <p>Signing you in…</p>
+    <script>
+      import { completeAuthCallbackFromUrl } from '../../lib/auth-callback-client';
+      void completeAuthCallbackFromUrl();
+    </script>
+  </body>
+</html>

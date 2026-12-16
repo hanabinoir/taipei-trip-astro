@@ -1,4 +1,5 @@
 ---
+import AuthHashHandler from '../components/AuthHashHandler.astro';
 import AdminSidebar, { type AdminNavItem } from '../components/admin/AdminSidebar.astro';
 
 interface Props {
@@ -38,6 +39,7 @@ const activeNav = resolveActiveNav(Astro.url.pathname);
         <slot />
       )
     }
+    <AuthHashHandler />
   </body>
 </html>
 
