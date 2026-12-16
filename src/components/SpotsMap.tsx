@@ -14,6 +14,7 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl);
 interface Props {
   city: CityKey;
   language: Locale;
+  photosBySlug?: Record<string, string[]>;
 }
 
 function getSpotName(spot: Spot, language: Locale): string {
@@ -24,7 +25,11 @@ function getSpotSummary(spot: Spot, language: Locale): string {
   return language === "ja" ? spot.summaryJa : spot.summaryTw;
 }
 
-export default function SpotsMap({ city, language }: Props) {
+function photosForSpot(spot: Spot, photosBySlug?: Record<string, string[]>): string[] {
+  return photosBySlug?.[spot.slug] ?? spot.photos;
+}
+
+export default function SpotsMap({ city, language, photosBySlug }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [selectedSpot, setSelectedSpot] = useState<Spot>();
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -105,9 +110,11 @@ export default function SpotsMap({ city, language }: Props) {
         <section className="spot-detail" aria-live="polite" aria-labelledby="selected-spot-title">
           <h2 id="selected-spot-title">{selectedSpot.summaryTitle ? selectedSpot.summaryTitle : getSpotName(selectedSpot, language)}</h2>
           <div className="spot-detail-body">
-            <PhotoGallery 
-            slug={selectedSpot.slug} 
-            photos={selectedSpot.photos} spotName={getSpotName(selectedSpot, language)} />
+            <PhotoGallery
+              slug={selectedSpot.slug}
+              photos={photosForSpot(selectedSpot, photosBySlug)}
+              spotName={getSpotName(selectedSpot, language)}
+            />
             {getSpotSummary(selectedSpot, language) ? (
               <p>{getSpotSummary(selectedSpot, language)}</p>
             ) : (

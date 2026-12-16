@@ -1,0 +1,32 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import MediaEditor from '../../../components/admin/MediaEditor';
+import { sectionsList } from '../../../data/gallery';
+
+const { sectionId } = Astro.params;
+const section = sectionsList.find((s) => s.id === sectionId);
+
+if (!section) {
+  return Astro.redirect('/admin/gallery');
+}
+---
+
+<AdminLayout title={`Admin — ${section.label}`}>
+  <main class="admin-shell admin-shell-wide">
+    <div class="admin-card">
+      <p class="admin-eyebrow">GALLERY</p>
+      <h1 class="admin-title">{section.label}</h1>
+      <p>{section.subtitle}</p>
+
+      <div style="margin-top: 28px">
+        <MediaEditor client:load kind="gallery" id={section.id} />
+      </div>
+
+      <div class="admin-actions">
+        <a class="admin-btn admin-btn-secondary" href="/admin/gallery">Back to gallery list</a>
+      </div>
+    </div>
+  </main>
+</AdminLayout>

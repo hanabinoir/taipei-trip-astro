@@ -1,0 +1,41 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import MediaEditor from '../../../components/admin/MediaEditor';
+import { spots } from '../../../data/spots';
+
+const { slug } = Astro.params;
+const spot = spots.find((s) => s.slug === slug);
+
+if (!spot) {
+  return Astro.redirect('/admin/spots');
+}
+---
+
+<AdminLayout title={`Admin — ${spot.nameTw}`}>
+  <main class="admin-shell admin-shell-wide">
+    <div class="admin-card">
+      <p class="admin-eyebrow">SPOTS</p>
+      <h1 class="admin-title">{spot.nameTw}</h1>
+      <p class="admin-spot-slug">{spot.slug}</p>
+
+      <div style="margin-top: 28px">
+        <MediaEditor client:load kind="spot" id={spot.slug} />
+      </div>
+
+      <div class="admin-actions">
+        <a class="admin-btn admin-btn-secondary" href="/admin/spots">Back to spots list</a>
+      </div>
+    </div>
+  </main>
+</AdminLayout>
+
+<style>
+  .admin-spot-slug {
+    margin: -12px 0 0;
+    font-size: 0.9rem;
+    color: #64736d;
+    font-family: ui-monospace, monospace;
+  }
+</style>

@@ -9,14 +9,8 @@ function getSupabaseUrl(): string {
 }
 
 function getSupabasePublishableKey(): string {
-  const fromMeta =
-    import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-    import.meta.env.PUBLIC_SUPABASE_KEY;
-  const fromProcess = import.meta.env.SSR
-    ? process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-      process.env.PUBLIC_SUPABASE_KEY ??
-      process.env.SUPABASE_KEY
-    : undefined;
+  const fromMeta = import.meta.env.SUPABASE_KEY;
+  const fromProcess = import.meta.env.SSR ? process.env.SUPABASE_KEY : undefined;
   const value = fromMeta ?? fromProcess;
   return typeof value === 'string' ? value.trim() : '';
 }
@@ -35,7 +29,7 @@ export function createClient({
 
   if (!supabaseUrl || !supabasePublishableKey) {
     throw new Error(
-      'PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY must be set',
+      'PUBLIC_SUPABASE_URL and SUPABASE_KEY must be set',
     );
   }
 

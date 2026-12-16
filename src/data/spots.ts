@@ -57,3 +57,16 @@ const spotsMerged = (spotsBase.spots as any[]).map((baseSpot) => {
 });
 
 export const spots = spotsMerged;
+
+export async function getSpotPhotoUrls(slug: string): Promise<string[]> {
+  const { getSpotPhotosMerged } = await import('../lib/media/adminImages');
+  const images = await getSpotPhotosMerged(slug);
+  return images.map((img) => img.url);
+}
+
+export async function buildPhotosBySlug(slugs: string[]): Promise<Record<string, string[]>> {
+  const entries = await Promise.all(
+    slugs.map(async (slug) => [slug, await getSpotPhotoUrls(slug)] as const),
+  );
+  return Object.fromEntries(entries);
+}

@@ -152,10 +152,19 @@ After changing `.env` or `.env.local`, restart the dev server (`astro dev stop` 
 | `/auth/set-password` | POST handler after invite to save password |
 | `/admin/set-password` | Choose password after accepting an invite |
 | `/auth/logout` | Sign out |
-| `/admin` | Dashboard |
-| `/admin/upload` | Multi-image upload to a gallery section |
+| `/admin` | Dashboard (links to Gallery and Spots) |
+| `/admin/gallery` | List gallery sections and photo counts |
+| `/admin/gallery/[sectionId]` | Edit photos for one gallery section |
+| `/admin/spots` | List travel spots (by city) and photo counts |
+| `/admin/spots/[slug]` | Edit photos for one spot |
+| `/admin/upload` | Redirects to `/admin/gallery` |
 
-Uploaded images are recorded in Blob at `gallery/manifest.json` and merged with static URLs in [`src/data/gallery.ts`](src/data/gallery.ts) when gallery pages are rendered.
+### Manifest storage
+
+- **Gallery:** `gallery/manifest.json` in Vercel Blob. Before an admin saves a section, public pages use static URLs from [`src/data/gallery.ts`](src/data/gallery.ts). After **Submit changes** on a section edit page, that section’s manifest entry becomes the full source of truth (replaces static URLs for that section).
+- **Spots:** `spots/manifest.json` in Vercel Blob. Same rule: first save for a spot replaces [`src/data/spots/base.json`](src/data/spots/base.json) photos for that slug. Public spot UI is unchanged; merged URLs are passed into the map at render time.
+
+New image files upload to Blob under `gallery/{sectionId}/…` or `spots/{slug}/…`. Admins can set an optional caption and filename label per image; spot captions are stored but not shown on public spot pages.
 
 ## 🧞 Commands
 

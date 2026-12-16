@@ -1,6 +1,6 @@
 ---
 import SpotsMap from "../../components/SpotsMap";
-import { cities, spots, type CityKey } from "../../data/spots";
+import { buildPhotosBySlug, cities, spots, type CityKey } from "../../data/spots";
 
 interface Props {
   selectedCity?: CityKey;
@@ -9,8 +9,7 @@ interface Props {
 const { selectedCity = "taipei" } = Astro.props;
 const orderedCityKeys: CityKey[] = ["taipei", "newtaipei", "taoyuan", "keelung"];
 const visibleSpots = spots.filter((spot) => spot.city === selectedCity);
-
-// const currentLanguage = Astro.url.pathname.startsWith("/ja") ? "ja" : "zh-TW";
+const photosBySlug = await buildPhotosBySlug(visibleSpots.map((spot) => spot.slug));
 ---
 
 <main class="spots-page">
@@ -35,7 +34,7 @@ const visibleSpots = spots.filter((spot) => spot.city === selectedCity);
   </nav>
 
   <section class="map-card" aria-label="景點地圖">
-    <SpotsMap city={selectedCity} language="zh-TW" client:visible />
+    <SpotsMap city={selectedCity} language="zh-TW" photosBySlug={photosBySlug} client:visible />
   </section>
 
   <section class="spot-section" aria-labelledby="spot-list-heading">

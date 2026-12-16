@@ -10,13 +10,15 @@ const user = Astro.locals.user;
   <main class="admin-shell">
     <div class="admin-card">
       <p class="admin-eyebrow">TAIPEI TRIP</p>
-      <h1 class="admin-title">Gallery admin</h1>
+      <h1 class="admin-title">Media admin</h1>
       <p>
         Signed in as <strong>{user?.email ?? user?.name ?? user?.id}</strong>
       </p>
+      <p>Manage gallery sections and travel spot photos. Open a list, edit thumbnails, filenames, and captions, then submit to save.</p>
 
       <div class="admin-actions">
-        <a class="admin-btn admin-btn-primary" href="/admin/upload">Upload images</a>
+        <a class="admin-btn admin-btn-primary" href="/admin/gallery">Gallery</a>
+        <a class="admin-btn admin-btn-primary" href="/admin/spots">Spots</a>
         <a class="admin-btn admin-btn-secondary" href="/auth/logout">Sign out</a>
       </div>
     </div>
