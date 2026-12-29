@@ -159,8 +159,9 @@ After changing `.env` or `.env.local`, restart the dev server (`astro dev stop` 
 Authenticated admin pages (except login and set-password) use a sidebar: **Overview**, **Spots**, **Gallery**, and **Sign out** at the bottom.
 | `/admin/gallery` | List gallery sections and photo counts |
 | `/admin/gallery/[sectionId]` | Edit photos for one gallery section |
-| `/admin/spots` | List travel spots (by city) and photo counts |
-| `/admin/spots/[slug]` | Edit photos for one spot |
+| `/admin/spots` | List travel spots for Taipei (default city), with photo previews |
+| `/admin/spots/[city]` | Same list filtered to one city (`taipei`, `newtaipei`, `taoyuan`, `keelung`) |
+| `/admin/spots/[slug]` | View and edit photos for one spot |
 | `/admin/upload` | Redirects to `/admin/gallery` |
 
 ### Manifest storage
@@ -170,7 +171,7 @@ Authenticated admin pages (except login and set-password) use a sidebar: **Overv
 
 New image files upload to Blob under `gallery/{sectionId}/…` or `spots/{slug}/…`. Admins can set an optional caption and filename label per image; spot captions are stored but not shown on public spot pages.
 
-**Migrate external gallery URLs:** On `/admin/gallery/[sectionId]`, if any photo still points outside Vercel Blob (e.g. imgbb URLs from `gallery.ts`), use **Migrate external URLs to Blob** in the edit panel. That admin-only action downloads each image server-side and re-uploads it to Blob, then updates `gallery/manifest.json` (captions preserved). `POST /api/admin/gallery/{sectionId}/migrate` runs the same logic.
+**Migrate external URLs:** On `/admin/gallery/[sectionId]` or `/admin/spots/[slug]`, if any photo still points outside Vercel Blob (e.g. imgbb URLs from static data), use **Migrate external URLs to Blob** in the edit panel. That admin-only action downloads each image server-side and re-uploads it to Blob, then updates the gallery or spots manifest (captions and display names preserved). `POST /api/admin/gallery/{sectionId}/migrate` and `POST /api/admin/spots/{slug}/migrate` run the same logic.
 
 ## 🧞 Commands
 
